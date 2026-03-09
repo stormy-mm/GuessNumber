@@ -1,7 +1,5 @@
-from random import randint
-
 from django.shortcuts import render
-from .models import ButtonGame
+from .models import ButtonGame, GuessNumber
 
 
 def invitation(request):
@@ -12,5 +10,5 @@ def invitation(request):
 
 def game(request):
     """Представление игры"""
-    number = randint(1, 100)
+    number = GuessNumber.objects.create()
     return render(request, "game.html", {"number": number})
