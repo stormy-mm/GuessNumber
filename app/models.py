@@ -31,3 +31,8 @@ class Counter(models.Model):
             raise GameOver("Game over")
         self.value -= 1
         self.save()
+
+
+class EnterNumber(models.Model):
+    """Класс ввода числа"""
+    user_number = models.CharField(default="")
