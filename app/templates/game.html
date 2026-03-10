@@ -7,5 +7,14 @@
 <body>
 <p>7 attempts left</p>
 <h1>Guess the number</h1>
+<h1>{{ number.number }}</h1>
+
+{% block content %}
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Enter</button>
+</form>
+{% endblock %}
 </body>
 </html>
