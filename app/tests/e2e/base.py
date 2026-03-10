@@ -40,4 +40,4 @@ class FunctionalTest(StaticLiveServerTestCase):
 
     def get_item_input_box(self):
         """Получить поле ввода для элемента"""
-        return self.browser.find_element(By.ID, "id_number")
+        return self.browser.find_element(By.ID, "user_number")

@@ -1,7 +1,6 @@
-from unittest import skip
-from unittest.mock import patch
-
 from django.test import TestCase
+
+from app.models import EnterNumber
 
 
 class ButtonGameTest(TestCase):
@@ -27,12 +26,15 @@ class GameTest(TestCase):
         """Тест: можно получить доступ к игре"""
         self.assertEqual(self.client.get("/game/").status_code, 200)
 
-    @skip
-    @patch('app.views.randint')
-    def test_number_is_generated(self, mock_randint):
-        """Тест: число генерируется компьютером"""
-        mock_randint.return_value = 42
+    def test_can_equal_enter_num_with_excepted_number(self):
+        """Тест: можно сравнить введенное число с ожидаемым"""
+        number = EnterNumber.objects.create()
+        response = self.client.post("/game/", data={"user_number": "3"})
+        self.assertEqual(response.text, number)
 
-        self.client.get('/game/')
-
-        mock_randint.assert_called_once_with(1, 100)
+    def test_can_enter_number(self):
+        """Тест: можно ввести число"""
+        self.assertContains(
+            self.client.post("/game/", {"user_number": 1}),
+            "You entered: 1"
+        )

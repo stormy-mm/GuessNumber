@@ -50,7 +50,6 @@ class PlayerTest(FunctionalTest):
         # Игрок видит, что компьютер загадал число
         self.assertIn("Guess the number", self.browser.find_element(By.TAG_NAME, "h1").text)
 
-    @skip
     def test_user_can_guess_number(self):
         """Игрок может угадать число"""
         self.browser.get(self.live_server_url + "/game/")
@@ -58,3 +57,4 @@ class PlayerTest(FunctionalTest):
         # Игрок видит поле для ввода числа
         input_box = self.get_item_input_box()
         self.assertIn("Enter a number", input_box.send_keys())
+
