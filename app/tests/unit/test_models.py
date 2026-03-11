@@ -19,8 +19,6 @@ class ButtonGameModelTest(TestCase):
         """Тест: используется URL по умолчанию"""
         self.assertEqual(self.button.url, "/game/")
 
-    # TODO: Добавить тест для стиля
-
 
 class CounterModelTest(TestCase):
     """Тест счётчика"""
@@ -41,37 +39,84 @@ class CounterModelTest(TestCase):
     def test_number_reaches_zero(self):
         """Тест: ошибка, если количество попыток кончилось"""
         with self.assertRaises(GameOver):
-            for _ in range(8):
+            for _ in range(self.counter.value):
                 self.counter.reduce()
+
+    def test_counter_cannot_negative(self):
+        """Тест: счётчик не может быть отрицательным числом"""
+        with self.assertRaises(GameOver):
+            self.counter.value = 0
+            self.counter.reduce()
 
 
 class EnterNumberModelTest(TestCase):
     """Тест модели ввода числа"""
 
+    def setUp(self):
+        """Настройка"""
+        self.user_number = EnterNumber()
+
     def test_can_enter_number(self):
         """Тест: можно ввести число"""
-        self.assertEqual(EnterNumber(user_number="50").user_number, "50")
+        self.user_number.enter(42)
+        self.assertEqual(self.user_number.user_number, 42)
 
-    def test_attempt_reduced_by_one_if_number_is_wrong(self):
-        """Тест: попытка уменьшается на один, если число неверно"""
-        counter = Counter()
-        number = GuessNumber(number=42)
-        if EnterNumber(user_number=34) != number:
-            counter.reduce()
-        self.assertEqual(counter.value, 6)
+    def test_can_enter_negative(self):
+        """Тест: можно ввести отрицательное число"""
+        try:
+            self.user_number.enter(-42)
+        except ValueError:
+            self.fail("Не удалось ввести отрицательное число")
+
+    def test_cannot_enter_str(self):
+        """Тест: нельзя ввести строку"""
+        with self.assertRaises(ValueError):
+            self.user_number.enter("42")
+
+    def test_cannot_enter_float(self):
+        """Тест: нельзя ввести дробное число"""
+        with self.assertRaises(ValueError):
+            self.user_number.enter(42.0)
 
 
 class GuessNumberModelTest(TestCase):
     """Тест модели загаданного числа"""
 
+    def setUp(self):
+        """Настройка"""
+        self.number = GuessNumber(number=42)
+
     def test_can_guess_number(self):
         """Тест: загаданное число является ожидаемым"""
-        self.assertEqual(GuessNumber(number=42).number, 42)
+        self.assertEqual(self.number.number, 42)
 
     def test_number_not_change(self):
         """Тест: число не меняется после перезагрузки страницы, если количество попыток не кончилось"""
-        number = GuessNumber(number=42)
-        number.save()
-        self.assertEqual(number.number, 42)
+        self.number.save()
+        self.assertEqual(self.number.number, 42)
 
+    def test_number_change(self):
+        """Тест: число меняется после перезагрузки страницы, если количество попыток кончилось"""
+        counter = Counter()
 
+        try:
+            for _ in range(counter.value):
+                counter.reduce()
+        except GameOver:
+            self.number.reset()
+
+        self.assertNotEqual(self.number.number, 42)
+
+    def test_check_number_is_guess(self):
+        """Тест: число является загаданным"""
+        user_number = EnterNumber()
+        user_number.enter(42)
+        self.assertTrue(self.number.check_(user_number.user_number))
+
+    def test_number_change_if_enter_num_is_correct(self):
+        """Тест: число меняется, если введенное число является загаданным"""
+        user_number = EnterNumber()
+        user_number.enter(42)
+        if self.number.check_(user_number.user_number):
+            self.number.reset()
+        self.assertNotEqual(self.number.number, 42)
