@@ -9,19 +9,23 @@ def invitation(request):
     button = ButtonGame.objects.create()
     return render(request, 'invitation.html', {'button': button})
 
-def enter_number(request):
-    """Представление ввода числа"""
-    if request.method == "POST":
-        form = EnterNumberForm(data=request.POST)
-    else:
-        form = EnterNumberForm()
-
-    return form
 
 def game(request):
     """Представление игры"""
-    form = enter_number(request)
-    number = GuessNumber.objects.create()
-    context = {"number": number, "form": form}
+    if request.method == "POST":
+        form = EnterNumberForm(request.POST)
+        if form.is_valid():
+            form.save(commit=False)
+            return redirect("game")
+    else:
+        form = EnterNumberForm()
+
+    number = GuessNumber.objects.last()
+
+    context = {
+        "form": form,
+        "number": number
+    }
+
     return render(request, "game.html", context)
 
