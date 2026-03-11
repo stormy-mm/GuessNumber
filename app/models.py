@@ -13,26 +13,43 @@ class ButtonGame(models.Model):
 
 class GuessNumber(models.Model):
     """Класс загадываемого числа"""
-    number = models.IntegerField(default=0)
+    number = models.IntegerField(null=True)
 
-    def save(self, *args, **kwargs):
+    def save(self, *args, **kwargs) -> None:
+        """Сохраняет число"""
         if not self.number:  # Если число не задано
             self.number = randint(1, 100)
         super().save(*args, **kwargs)
+
+    def reset(self) -> None:
+        """Сбрасывает число"""
+        self.number = None
+        self.save()
+
+    def check_(self, number: int) -> bool:
+        """Проверяет число"""
+        return self.number == number
 
 
 class Counter(models.Model):
     """Класс счётчика"""
     value = models.IntegerField(default=7)
 
-    def reduce(self):
+    def reduce(self) -> None:
         """Уменьшает число на единицу"""
-        if not self.value:
-            raise GameOver("Game over")
         self.value -= 1
         self.save()
+        if self.value <= 0:
+            raise GameOver("Game over")
 
 
 class EnterNumber(models.Model):
     """Класс ввода числа"""
-    user_number = models.CharField(default="")
+    user_number = models.IntegerField(null=True)
+
+    def enter(self, number: int) -> None:
+        """Ввод числа"""
+        if not isinstance(number, int):
+            raise ValueError("Number must be an integer")
+        self.user_number = number
+        self.save()
