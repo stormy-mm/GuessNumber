@@ -5,47 +5,44 @@ from django.db import models
 from app.exceptions import GameOver
 
 
+# Основано на принципе Rich Model
+class Game(models.Model):
+    """Модель игры"""
+    secret_number = models.IntegerField()
+    attempts = models.IntegerField(default=7)
+
+    def save(self, *args, **kwargs) -> None:
+        """Сохраняет число"""
+        if not self.secret_number:  # Если число не задано
+            self.secret_number = randint(1, 100)
+        super().save(*args, **kwargs)
+
+    def check_guess(self, guess: int) -> bool:
+        """Проверяет число"""
+        return guess == self.secret_number
+
+    def reduce_attempt(self):
+        """Отнимает попытку"""
+        self.attempts -= 1
+        self.save()
+        if self.attempts <= 0:
+            raise GameOver("Game over")
+
+    def reset(self) -> None:
+        """Сбрасывает число"""
+        self.secret_number = None
+        self.save()
+
+
 class ButtonGame(models.Model):
     """Класс кнопки игры"""
     title = models.CharField(max_length=100, default="Start the game")
     url = models.URLField(default="/game/")
 
 
-class GuessNumber(models.Model):
-    """Класс загадываемого числа"""
-    number = models.IntegerField(null=True)
-
-    def save(self, *args, **kwargs) -> None:
-        """Сохраняет число"""
-        if not self.number:  # Если число не задано
-            self.number = randint(1, 100)
-        super().save(*args, **kwargs)
-
-    def reset(self) -> None:
-        """Сбрасывает число"""
-        self.number = None
-        self.save()
-
-    def check_(self, number: int) -> bool:
-        """Проверяет число"""
-        return self.number == number
-
-
-class Counter(models.Model):
-    """Класс счётчика"""
-    value = models.IntegerField(default=7)
-
-    def reduce(self) -> None:
-        """Уменьшает число на единицу"""
-        self.value -= 1
-        self.save()
-        if self.value <= 0:
-            raise GameOver("Game over")
-
-
 class EnterNumber(models.Model):
     """Класс ввода числа"""
-    user_number = models.IntegerField(null=True)
+    user_number = models.IntegerField()
 
     def enter(self, number: int) -> None:
         """Ввод числа"""
