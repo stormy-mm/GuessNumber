@@ -1,6 +1,6 @@
 from django.test import TestCase
 
-from app.models import ButtonGame, EnterNumber, Game
+from app.models import ButtonGame, Game
 from app.exceptions import GameOver
 
 
@@ -74,44 +74,10 @@ class GameModelTest(TestCase):
 
     def test_check_number_is_guess(self):
         """Тест: число является загаданным"""
-        user_number = EnterNumber()
-        user_number.enter(42)
-        self.assertTrue(self.game.check_guess(user_number.user_number))
+        self.assertTrue(self.game.check_guess(42))
 
     def test_number_change_if_enter_num_is_correct(self):
         """Тест: число меняется, если введенное число является загаданным"""
-        user_number = EnterNumber()
-        user_number.enter(42)
-        if self.game.check_guess(user_number.user_number):
+        if self.game.check_guess(42):
             self.game.reset()
         self.assertNotEqual(self.game.secret_number, 42)
-
-
-class EnterNumberModelTest(TestCase):
-    """Тест модели ввода числа"""
-
-    def setUp(self):
-        """Настройка"""
-        self.user_number = EnterNumber()
-
-    def test_can_enter_number(self):
-        """Тест: можно ввести число"""
-        self.user_number.enter(42)
-        self.assertEqual(self.user_number.user_number, 42)
-
-    def test_can_enter_negative(self):
-        """Тест: можно ввести отрицательное число"""
-        try:
-            self.user_number.enter(-42)
-        except ValueError:
-            self.fail("Не удалось ввести отрицательное число")
-
-    def test_cannot_enter_str(self):
-        """Тест: нельзя ввести строку"""
-        with self.assertRaises(ValueError):
-            self.user_number.enter("42")
-
-    def test_cannot_enter_float(self):
-        """Тест: нельзя ввести дробное число"""
-        with self.assertRaises(ValueError):
-            self.user_number.enter(42.0)
