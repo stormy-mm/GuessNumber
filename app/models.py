@@ -26,7 +26,7 @@ class Game(models.Model):
         self.attempts -= 1
         self.save()
         if self.attempts <= 0:
-            raise GameOver("Game over")
+            raise GameOver("You lose!")
 
     def reset(self) -> None:
         """Сбрасывает число"""
@@ -38,15 +38,3 @@ class ButtonGame(models.Model):
     """Класс кнопки игры"""
     title = models.CharField(max_length=100, default="Start the game")
     url = models.URLField(default="/game/")
-
-
-class EnterNumber(models.Model):
-    """Класс ввода числа"""
-    user_number = models.IntegerField()
-
-    def enter(self, number: int) -> None:
-        """Ввод числа"""
-        if not isinstance(number, int):
-            raise ValueError("Number must be an integer")
-        self.user_number = number
-        self.save()
