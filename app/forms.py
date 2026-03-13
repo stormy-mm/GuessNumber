@@ -1,9 +1,11 @@
 from django import forms
 
-from .models import EnterNumber
 
+class EnterNumberForm(forms.Form):
+    """Форма ввода числа"""
 
-class EnterNumberForm(forms.ModelForm):
-    class Meta:
-        model = EnterNumber
-        fields = ['user_number']
+    user_number = forms.IntegerField(
+        min_value=1,
+        max_value=100,
+        label="Enter a number"
+    )
