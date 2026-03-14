@@ -6,6 +6,7 @@ from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from selenium import webdriver
 from selenium.common import WebDriverException
 from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
 
 MAX_WAIT = 5
 
@@ -27,20 +28,12 @@ class FunctionalTest(StaticLiveServerTestCase):
         except:
             pass
 
-    def wait_for(self, fn):
-        """Ожидать"""
-        start_time = time.time()
-        while True:
-            try:
-                return fn()
-            except (AssertionError, WebDriverException) as e:
-                if time.time() - start_time > MAX_WAIT:
-                    raise e
-                time.sleep(0.5)
-
-    def get_item_input_box(self):
-        """Получить поле ввода для элемента"""
-        return self.browser.find_element(By.ID, "user_number")
+    def enter_number(self, number):
+        """Ввести число"""
+        input_box = self.browser.find_element(By.ID, "id_user_number")
+        input_box.clear()
+        input_box.send_keys(str(number))
+        input_box.send_keys(Keys.ENTER)
 
     def get_result_text(self, tag):
         """Получить текст результата"""
