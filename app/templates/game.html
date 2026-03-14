@@ -5,6 +5,22 @@
     <title>GuessNumber</title>
 </head>
 <body>
+<p>Attempts: {{ game.attempts }}</p>
+<h1>The number is hidden</h1>
+{{ game.secret_number }}
 
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Guess</button>
+</form>
+
+<h2>{{ message }}</h2>
+
+{% if game.attempts == 0 %}
+    <h2>Guess number: {{ game.secret_number }}</h2>
+{% endif %}
+<br>
+<a href="{% url 'game' %}">Start the new game</a>
 </body>
 </html>
