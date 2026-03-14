@@ -8,12 +8,12 @@ from app.exceptions import GameOver
 # Основано на принципе Rich Model
 class Game(models.Model):
     """Модель игры"""
-    secret_number = models.IntegerField()
+    secret_number = models.IntegerField(null=True)
     attempts = models.IntegerField(default=7)
 
     def save(self, *args, **kwargs) -> None:
         """Сохраняет число"""
-        if not self.secret_number:  # Если число не задано
+        if self.secret_number is None:  # Если число не задано
             self.secret_number = randint(1, 100)
         super().save(*args, **kwargs)
 
@@ -32,6 +32,8 @@ class Game(models.Model):
         """Сбрасывает число"""
         self.secret_number = None
         self.save()
+
+    # TODO: реализовать логику, которая будет говорить, больше или меньше то или иное число
 
 
 class ButtonGame(models.Model):
