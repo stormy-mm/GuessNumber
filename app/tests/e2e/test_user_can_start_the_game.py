@@ -1,14 +1,15 @@
-from unittest import skip
+import time
 
 from .base import FunctionalTest
 
 from selenium.webdriver.common.by import By
 
+from ...models import Game
+
 
 class PlayerTest(FunctionalTest):
     """Тест игрока"""
 
-    @skip
     def test_player_can_start_game(self):
         """Игрок может начать игру"""
         # Игрок открывает домашнюю страницу
@@ -42,16 +43,27 @@ class PlayerTest(FunctionalTest):
 
         # Игрок видит, сколько осталось у него попыток
         # сначала 7
-        self.assertIn("You have 7 attempts left", self.get_result_text("p"))
+        self.assertIn("Attempts: 7", self.get_result_text("p"))
 
         # Игрок видит, что компьютер загадал число
-        self.assertIn("Guess the number", self.get_result_text("h1"))
+        self.assertIn("The number is hidden", self.get_result_text("h1"))
 
-    # def test_user_can_guess_number(self):
-    #     """Игрок может угадать число"""
-    #     self.browser.get(self.live_server_url + "/game/")
-    #
-    #     # Игрок видит поле для ввода числа
-    #     input_box = self.get_item_input_box()
-    #     self.assertIn("Enter a number", input_box.send_keys())
+    def test_user_can_guess_number(self):
+        """Игрок может угадать число"""
+        self.browser.get(self.live_server_url + "/game/")
+        Game.objects.create(secret_number=42)
 
+        # Игрок видит поле для ввода числа
+        label = self.browser.find_element(By.CSS_SELECTOR, 'label[for="id_user_number"]')
+        self.assertEqual(label.text, "Enter a number:")
+        # Игрок вводит число
+        self.enter_number(1)
+
+        # Игрок видит, что его число неверное
+        self.assertIn("You didn't guess the number", self.get_result_text("h2"))
+
+        # Далее он вводит снова другое число и оно оказывается верным
+        self.enter_number(42)
+
+        # Игрок видит, что его число верное
+        self.assertIn("You win!", self.get_result_text("h2"))

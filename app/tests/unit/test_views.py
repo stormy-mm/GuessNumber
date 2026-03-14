@@ -1,9 +1,11 @@
 from unittest import skip
+from django.utils.html import escape
 
 from django.test import TestCase
 
 from app.exceptions import GameOver
 from app.models import Game
+from app.views import YOU_DID_NOT_GUESS, YOU_WIN, YOU_LOSE
 
 
 class InvitationTest(TestCase):
@@ -25,50 +27,53 @@ class InvitationTest(TestCase):
 class GameTest(TestCase):
     """Тест игры"""
 
+    def setUp(self):
+        """Настройка"""
+        self.game = Game.objects.create(secret_number=42)
+
     def test_can_access_game(self):
         """Тест: можно получить доступ к игре"""
         self.assertEqual(self.client.get("/game/").status_code, 200)
 
     def test_can_win_game(self):
         """Тест: можно выиграть игру"""
-        Game.objects.create(secret_number=42)
 
         self.assertContains(
             self.client.post("/game/", {"user_number": 42}),
-            "You win!"
+            YOU_WIN
         )
 
     def test_can_did_not_guess_the_number(self):
         """Тест: можно не угадать число """
-        Game.objects.create(secret_number=42)
 
         self.assertContains(
             self.client.post("/game/", {"user_number": 1}),
-            "You didn't guess the number."
+            escape(YOU_DID_NOT_GUESS)
         )
 
     def test_can_lose_game(self):
         """Тест: можно проиграть игру и содержит сообщение"""
-        game = Game.objects.create(secret_number=42)
+        for _ in range(self.game.attempts):
+            response = self.client.post("/game/", {"user_number": 1})
 
-        with self.assertRaises(GameOver):
-            for _ in range(game.attempts):
-                response = self.client.post("/game/", {"user_number": 1})
-
-        self.assertContains(response,"You lose!")
+        self.assertContains(response, YOU_LOSE)
 
     def test_can_lose_and_see_guess_number(self):
         """Тест: после проигрыша можно увидеть загаданное число"""
-        game = Game.objects.create(secret_number=42)
+        for _ in range(self.game.attempts):
+            response = self.client.post("/game/", {"user_number": 1})
 
-        with self.assertRaises(GameOver):
-            for _ in range(game.attempts):
-                response = self.client.post("/game/", {"user_number": 1})
-
-        self.assertContains(response, f"Guess number: {game.secret_number}")
+        self.assertContains(response, f"Guess number: {self.game.secret_number}")
 
     def test_after_game_button_start_the_new_game(self):
         """Тест: после игры появляется кнопка 'Start the new game'"""
-        Game.objects.create(secret_number=42)
         response = self.client.post("/game/", {"user_number": 42})
         self.assertContains(response, "Start the new game")
+
+    def test_can_see_much_attempts(self):
+        """Тест: можно увидеть количество попыток"""
+        self.assertContains(self.client.get("/game/"), f"Attempts: {self.game.attempts}")
+
+    def test_can_see_guess_number(self):
+        """Тест: можно увидеть, что компьютер загадал число"""
+        self.assertContains(self.client.get("/game/"), "The number is hidden")
