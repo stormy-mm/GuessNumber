@@ -1,11 +1,8 @@
-from unittest import skip
 from django.utils.html import escape
-
 from django.test import TestCase
 
-from app.exceptions import GameOver
 from app.models import Game
-from app.views import YOU_DID_NOT_GUESS, YOU_WIN, YOU_LOSE
+from app.views import YOU_DID_NOT_GUESS, YOU_WIN, YOU_LOSE, YOUR_NUM_IS_LESS, YOUR_NUM_IS_MORE
 
 
 class InvitationTest(TestCase):
@@ -77,3 +74,18 @@ class GameTest(TestCase):
     def test_can_see_guess_number(self):
         """Тест: можно увидеть, что компьютер загадал число"""
         self.assertContains(self.client.get("/game/"), "The number is hidden")
+
+    def test_can_see_less_than_guess_number(self):
+        """Тест: можно увидеть, что число меньше загаданного"""
+        self.assertContains(self.client.post("/game/", {"user_number": 1}), YOUR_NUM_IS_LESS)
+
+    def test_can_see_more_than_guess_number(self):
+        """Тест: можно увидеть, что число больше загаданного"""
+        self.assertContains(self.client.post("/game/", {"user_number": 100}), YOUR_NUM_IS_MORE)
+
+    def test_attempts_not_negative(self):
+        """Тест: количество попыток не может быть отрицательным"""
+        for _ in range(self.game.attempts + 1):
+            response = self.client.post("/game/", {"user_number": 1})
+
+        self.assertContains(response, "Attempts: 0")
