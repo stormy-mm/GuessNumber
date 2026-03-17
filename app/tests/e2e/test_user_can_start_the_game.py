@@ -1,4 +1,4 @@
-import time
+from selenium.common import NoSuchElementException
 
 from .base import FunctionalTest
 
@@ -67,3 +67,43 @@ class PlayerTest(FunctionalTest):
 
         # Игрок видит, что его число верное
         self.assertIn("You win!", self.get_result_text("h2"))
+
+    def test_user_can_see_less_or_more_than_guess_number(self):
+        """Игрок может увидеть, что его число больше или меньше загаданного"""
+        self.browser.get(self.live_server_url + "/game/")
+        Game.objects.create(secret_number=42)
+
+        # Игрок вводит число
+        self.enter_number(1)
+
+        # Игрок видит, что его число меньше загаданного
+        self.assertIn("Your number is less", self.get_result_text("h2"))
+
+        # Далее он вводит снова другое число и оно оказывается больше загаданного
+        self.enter_number(100)
+
+        # Игрок видит, что его число больше загаданного
+        self.assertIn("Your number is more", self.get_result_text("h2"))
+
+    def test_user_cannot_resume_game_if_attempts_are_over(self):
+        """Игрок не может продолжить игру, если у него закончились попытки"""
+        self.browser.get(self.live_server_url + "/game/")
+        Game.objects.create(secret_number=42)
+
+        # Игрок вводит число семь раз
+        for _ in range(7):
+            self.enter_number(1)
+
+        # Игрок видит, что игра закончилась и он не может продолжить игру
+        self.assertIn("You lose", self.get_result_text("h2"))
+
+        # Он не видит поле для ввода
+        try:
+            self.browser.find_element(By.ID, "id_user_number")
+            self.fail("Элемент найден, хотя должен отсутствовать")
+        except NoSuchElementException:
+            pass
+
+        # И ничего не происходит. По-прежнему ноль попыток
+        self.assertIn("Attempts: 0", self.get_result_text("p"))
+
