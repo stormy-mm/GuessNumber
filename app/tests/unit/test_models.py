@@ -81,3 +81,11 @@ class GameModelTest(TestCase):
         if self.game.check_guess(42):
             self.game.reset()
         self.assertNotEqual(self.game.secret_number, 42)
+
+    def test_user_num_more_than_guess_number(self):
+        """Тест: пользовательское число больше загаданного"""
+        self.assertTrue(self.game.check_volume(43))
+
+    def test_user_num_less_than_guess_number(self):
+        """Тест: пользовательское число меньше загаданного"""
+        self.assertFalse(self.game.check_volume(41))
