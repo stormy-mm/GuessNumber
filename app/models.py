@@ -24,16 +24,19 @@ class Game(models.Model):
     def reduce_attempt(self):
         """Отнимает попытку"""
         self.attempts -= 1
-        self.save()
         if self.attempts <= 0:
             raise GameOver("You lose!")
+        self.save()
 
     def reset(self) -> None:
         """Сбрасывает число"""
         self.secret_number = None
         self.save()
 
-    # TODO: реализовать логику, которая будет говорить, больше или меньше то или иное число
+    def check_volume(self, num: int) -> bool:
+        """Проверяет, больше или меньше пользовательское число
+        Если больше, то возвращает True, иначе False"""
+        return num > self.secret_number
 
 
 class ButtonGame(models.Model):
